@@ -5,10 +5,18 @@ on:
     tags:
       - '*'
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions: {}
+
 jobs:
   build:
     name: Build and release
     runs-on: windows-latest
+    permissions:
+      contents: write # Create GitHub release
     env:
       GOPLS_VERSION: v0.21.0
     steps:
@@ -16,6 +24,7 @@ jobs:
         uses: actions/setup-go@v6
         with:
           go-version: ^1.25
+          cache: false
 
       - name: Build
         run: |
@@ -28,11 +37,11 @@ jobs:
           $hash = (Get-FileHash -Algorithm SHA256 gopls-$env:GOPLS_VERSION.7z).Hash
           "$hash  gopls-$env:GOPLS_VERSION.7z" | Out-File -Encoding ascii -File sha256sum.txt
 
-      - name: Create and Upload Release
-        id: upload-release
-        uses: ncipollo/release-action@v1
-        with:
-          body: |
-            gopls ${{ env.GOPLS_VERSION }} binary for Windows 64-bit.
-          artifacts: "gopls-${{ env.GOPLS_VERSION }}.7z,sha256sum.txt"
-          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Create Release
+        run: |
+          gh release create "$env:GOPLS_VERSION" `
+              --title "$env:GOPLS_VERSION" `
+              --notes "gopls $env:GOPLS_VERSION binary for Windows 64-bit." `
+              "gopls-$env:GOPLS_VERSION.7z" sha256sum.txt
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
