@@ -20,6 +20,11 @@ jobs:
     env:
       GOPLS_VERSION: v0.24.0
     steps:
+      - name: Checkout this repository
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
       - name: Set up Go 1.x
         uses: actions/setup-go@v7.1.0
         with:
