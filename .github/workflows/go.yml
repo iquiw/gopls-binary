@@ -18,7 +18,7 @@ jobs:
     permissions:
       contents: write # Create GitHub release
     env:
-      GOPLS_VERSION: v0.24.0
+      GOPLS_VERSION: v0.25.0
     steps:
       - name: Checkout this repository
         uses: actions/checkout@v7.0.1
